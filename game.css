@@ -1,0 +1,34 @@
+/* La Cinta de la Mercería: dibujo de punto de cruz, cinta, huecos y filas de ovillos */
+.cinta { height: 100%; display: flex; flex-direction: column; gap: 6px; touch-action: manipulation }
+.cinta .pic { flex: 1 1 0; min-height: 0; width: 100%; display: block; overflow: visible }
+.pic .fabric { fill: var(--cell) }
+.pic .belt { fill: none; stroke: var(--muted); stroke-width: .45; stroke-dasharray: .5 .3; opacity: .55 }
+.pic .k { fill-opacity: .24 }
+.pic .k.d { fill-opacity: 1 }
+.pic .k.new { animation: stitch .25s both }
+@keyframes stitch { from { fill-opacity: .24 } to { fill-opacity: 1 } }
+.pic .knot { fill: rgba(40, 20, 40, .6); stroke: #fff; stroke-width: .06 }
+.pic .rider circle { stroke: #fff; stroke-width: .12 }
+.pic .rider text, .ball text { font: 800 .8px 'Baloo 2', sans-serif; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: rgba(40, 20, 40, .55); stroke-width: .12 }
+.slots, .lanes { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; flex: none }
+.slot { height: 52px; min-height: 48px; padding: 3px; border-radius: 14px; background: var(--cell); box-shadow: inset 0 2px 3px var(--shadow) }
+.slot .ball { width: 44px; height: 44px }
+.lanes { height: 132px }
+.lane { min-height: 0; height: 100%; padding: 4px 2px; overflow: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative }
+.lane .front { position: relative; width: 54px; height: 54px; flex: none }
+.lane .front.none { border-radius: 50%; border: 2px dashed var(--btn-edge); width: 50px; height: 50px }
+.lane .next { position: relative; width: 24px; height: 24px; flex: none; opacity: .8 }
+.lane small { font-size: 12px; color: var(--muted); line-height: 12px }
+.lane.locked .front .ball { opacity: .55 }
+.ball { width: 100%; height: 100%; display: block; overflow: visible }
+.ball circle { fill: var(--c); stroke: color-mix(in srgb, var(--c) 60%, #2A0A2A); stroke-width: .07 }
+.ball .yarn { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: .07 }
+.ball .glyph { fill: rgba(255, 255, 255, .9) } .ball .glyph.st { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: .05; stroke-linecap: round }
+.ball.hid circle { fill: color-mix(in srgb, var(--muted) 70%, var(--cell)); stroke: var(--muted) }
+.lock { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); display: flex; align-items: center; gap: 1px; padding: 0 5px; border-radius: 99px;
+  background: var(--ink); color: var(--btn); font: 800 12px/18px 'Baloo 2', sans-serif }
+.lock svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6 }
+.tie { position: absolute; top: -3px; right: -5px; min-width: 18px; height: 18px; border-radius: 99px; background: var(--accent); color: var(--on-accent);
+  font: 800 11px/18px 'Baloo 2', sans-serif; text-align: center }
+.next .tie { top: -4px; right: -8px; transform: scale(.8) }
+@media (max-height: 700px) { .lanes { height: 112px } .lane .front { width: 48px; height: 48px } .lane .next { width: 18px; height: 18px } .slot { height: 48px } .slot .ball { width: 40px; height: 40px } }
