@@ -63,11 +63,11 @@ function animate(res, then) {
   raf = requestAnimationFrame(step);
 }
 function lose(why) {
-  const t = { full: ['¡Huecos llenos!', 'Un ovillo volvió con puntadas y no tenía dónde esperar. Aparta solo lo que haga falta.'],
-    stuck: ['¡Sin salida!', 'Ningún ovillo puede bordar y no queda hueco libre. Prueba otro orden.'] }[why];
+  const t = { full: ['¡Huecos llenos!', 'A un ovillo le sobraron puntadas y no quedaba hueco libre. Usa antes los ovillos que se gastan enteros.'],
+    stuck: ['¡Sin salida!', 'Ningún ovillo puede bordar sin quedarse sin hueco. Prueba otro orden.'] }[why];
   S.end(false, { why, title: t[0], sub: t[1] });
 }
-const WHY = { lock: 'Ese ovillo tiene candado: se abre cuando la cinta dé más vueltas bordando.', tie: 'Ese ovillo va atado: su pareja tiene que ser la primera de su fila.',
+const WHY = { lock: 'Candado: se abre cuando su número llegue a cero (baja cada vez que un ovillo borda algo).', tie: 'Va atado: el ovillo con su misma letra también tiene que ser el primero de su fila.',
   idle: 'Ese ovillo no tiene nada que bordar ahora mismo.' };
 function tap(i) {
   if (S.done || busy) return;
@@ -92,7 +92,7 @@ function undo() {
 
 return {
   key: 'cinta', title: 'La Cinta de la Mercería', logo: 'La Cinta<br>de la Mercería', tagline: 'Borda dibujos eligiendo bien el orden de los ovillos',
-  worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Toca un ovillo: dará la vuelta al dibujo bordando las casillas de su color que se vean desde fuera.',
+  worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Toca el primer ovillo de una fila: da la vuelta al dibujo y borda las casillas de su color que se ven desde fuera.',
   modeInfo: { facil: '5 deshacer', medio: '3 deshacer', dificil: '1 deshacer' },
   actionLabel: 'Deshacer', actionIcon: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   stats: [{ key: 'stitches', label: 'puntadas bordadas' }, { key: 'spools', label: 'ovillos gastados' }],
@@ -113,7 +113,7 @@ return {
   introSprite: c => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="${c}"/><path d="M8 14q12 8 24 0M7 23q13 8 26 0M14 7q4 14 -1 27" stroke="#fff" stroke-width="2" fill="none" opacity=".55"/></svg>`,
   build(ctx) {
     if (raf) cancelAnimationFrame(raf); raf = 0;
-    st = makeLevel(ctx.level, ctx.mode, ctx.seed); hist = []; sends = 0; usedUndo = false; busy = false; total = totalNeed(st);
+    st = makeLevel(ctx.level, ctx.mode, ctx.seed, ctx.daily ? dayNum(ctx.seed) : ctx.level); hist = []; sends = 0; usedUndo = false; busy = false; total = totalNeed(st);
     undos = ctx.daily ? 3 : st.spec.undos;
     ctx.el.innerHTML = '<div class="cinta"></div>'; root = ctx.el.firstChild;
     root.addEventListener('pointerup', e => { const b = e.target.closest('[data-i]'); if (b) tap(+b.dataset.i) });

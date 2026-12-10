@@ -76,10 +76,14 @@ const inE = (cx, cy, rx, ry) => (u, v) => ((u - cx) / rx) ** 2 + ((v - cy) / ry)
 const inR = (x0, y0, x1, y1) => (u, v) => u >= x0 && u <= x1 && v >= y0 && v <= y1;
 const inT = (...p) => (u, v) => { const d = (i, j) => (p[2 * j] - p[2 * i]) * (v - p[2 * i + 1]) - (p[2 * j + 1] - p[2 * i + 1]) * (u - p[2 * i]);
   const a = d(0, 1), b = d(1, 2), c = d(2, 0); return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0) };
+const inP = (...p) => (u, v) => { let ins = false; // punto dentro de un polígono [x0, y0, x1, y1, …]
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > v) !== (p[j + 1] > v) && u < (p[j] - p[i]) * (v - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) ins = !ins; return ins };
+const not = f => (u, v) => !f(u, v);
 const any = (...f) => (u, v) => f.some(g => g(u, v));
 const both = (f, g) => (u, v) => f(u, v) && g(u, v);
 const heart = s => (u, v) => { const x = (u - .5) / s, y = (.44 - v) / s; return (x * x + y * y - 1) ** 3 - x * x * y ** 3 <= 0 };
 const ring = (u, v) => { const d = Math.hypot(u - .5, v - .5), a = Math.atan2(v - .5, u - .5); return d >= .28 && d <= .46 && Math.floor((a + Math.PI) / (Math.PI / 6)) % 2 === 0 };
+const STAR = inP(0.500, 0.110, 0.612, 0.396, 0.918, 0.414, 0.681, 0.609, 0.759, 0.906, 0.500, 0.740, 0.241, 0.906, 0.319, 0.609, 0.082, 0.414, 0.388, 0.396);
 const SKY = [4, 5], LIGHT = [4, 5, 3, 9];
 // { name, bg: colores posibles del fondo, roles: { papel: colores posibles }, layers: [[papel, forma]] (las últimas encima) }
 const PICS = [
@@ -118,7 +122,33 @@ const PICS = [
   { name: 'una mariposa', bg: [3, 4, 2], roles: { wing: [6, 7, 1, 5], spot: [2, 0, 9], body: [8] },
     layers: [['wing', any(inE(.3, .36, .2, .17), inE(.7, .36, .2, .17), inE(.35, .67, .15, .14), inE(.65, .67, .15, .14))],
       ['spot', any(inC(.28, .34, .07), inC(.72, .34, .07), inC(.34, .68, .05), inC(.66, .68, .05))], ['body', inE(.5, .5, .055, .32)]] },
+  { name: 'una estrella', bg: [5, 6, 4], roles: { star: [2, 1], mid: [1, 0, 9] }, layers: [['star', STAR], ['mid', inC(.5, .55, .1)]] },
+  { name: 'una luna', bg: [5, 6], roles: { moon: [2, 9, 1], star: [9, 2, 4] },
+    layers: [['moon', both(inC(.45, .5, .38), not(inC(.64, .4, .3)))], ['star', any(inC(.78, .2, .06), inC(.86, .62, .05), inC(.6, .84, .05))]] },
+  { name: 'un paraguas', bg: [4, 9, 3], roles: { top: [0, 6, 7, 5], tip: [2, 9], stick: [8] },
+    layers: [['top', both(inE(.5, .5, .44, .38), (u, v) => v <= .5)], ['tip', inR(.46, .06, .54, .16)],
+      ['stick', any(inR(.43, .5, .57, .9), inR(.25, .8, .57, .9), inR(.25, .66, .37, .9))]] },
+  { name: 'un globo', bg: [4, 9, 2], roles: { ball: [0, 7, 6, 1, 5], shine: [9, 2], cord: [8] },
+    layers: [['cord', inR(.43, .68, .57, 1)], ['ball', any(inE(.5, .36, .32, .33), inT(.42, .74, .58, .74, .5, .66))], ['shine', inC(.38, .26, .06)]] },
+  { name: 'una taza', bg: [4, 2, 3], roles: { cup: [5, 0, 7, 6], drink: [8], plate: [9, 2], spot: [9, 2, 1] },
+    layers: [['plate', inR(.1, .84, .9, .94)], ['cup', any(inR(.2, .36, .7, .84), both(inC(.72, .58, .17), not(inC(.72, .58, .08))))],
+      ['drink', inR(.2, .36, .7, .5)], ['spot', inC(.44, .64, .08)]] },
+  { name: 'unas cerezas', bg: [4, 9, 2], roles: { fruit: [0, 7], stem: [8], leaf: [3] },
+    layers: [['stem', any(inT(.25, .62, .4, .62, .55, .1), inT(.6, .62, .75, .62, .55, .1))], ['leaf', inE(.7, .16, .17, .08)],
+      ['fruit', any(inC(.32, .68, .17), inC(.7, .7, .17))]] },
+  { name: 'un caracol', bg: [4, 9, 2], roles: { shell: [1, 8, 7, 6], curl: [2, 9, 0], body: [9, 2, 1], grass: [3] },
+    layers: [['grass', inR(0, .9, 1, 1)], ['body', any(inR(.1, .74, .9, .9), inC(.18, .66, .1), inR(.1, .38, .18, .6), inR(.24, .38, .32, .6))],
+      ['shell', inC(.58, .52, .27)], ['curl', both(inC(.58, .52, .16), not(inC(.58, .52, .07)))]] },
 ];
+// orden de los dibujos: nunca uno de los últimos GAP y, entre los demás, el menos visto (así todos salen por igual)
+const GAP = 10, picSeq = [], picUsed = PICS.map(() => 0), picRng = rng(20261210);
+function picAt(k) {
+  while (picSeq.length <= k) { const recent = picSeq.slice(-GAP), ok = PICS.map((_, i) => i).filter(i => !recent.includes(i)), m = Math.min(...ok.map(i => picUsed[i])), best = ok.filter(i => picUsed[i] === m);
+    const i = best[Math.floor(picRng() * best.length)]; picSeq.push(i); picUsed[i]++ }
+  return picSeq[k];
+}
+// el reto diario usa la semilla AAAAMMDD; días seguidos = posiciones seguidas en el orden de dibujos
+const dayNum = s => Math.round(Date.UTC(Math.floor(s / 10000), Math.floor(s / 100) % 100 - 1, s % 100) / 864e5);
 // pinta el dibujo en W×H; cada papel recibe un color distinto
 function paint(pic, W, H, r, withBg) {
   const used = new Set(), col = {}, pickFrom = list => { const ok = list.filter(c => !used.has(c)), from = ok.length ? ok : [...Array(PAL).keys()].filter(c => !used.has(c));
@@ -133,7 +163,7 @@ function paint(pic, W, H, r, withBg) {
 // ---- Generador: se juega hacia delante y el orden en que se crean los ovillos es la solución ----
 // p: { n (lado), lanes, slots, margin (huecos que la solución deja libres), smin, smax, bg, hidden, knots, pairs, short, locks }
 function generate(p, seed) {
-  const r = rng(seed), pic = PICS[Math.floor(r() * PICS.length)], W = p.n, H = p.n;
+  const r = rng(seed), pic = PICS[p.pic ?? Math.floor(r() * PICS.length)], W = p.n, H = p.n;
   const grid = paint(pic, W, H, r, r() < p.bg), need = grid.map(c => c < 0 ? 0 : 1);
   if (p.knots) grid.forEach((c, i) => { if (c >= 0 && r() < p.knots) need[i] = 2 });
   const st = { W, H, short: !!p.short, grid, need, lanes: Array.from({ length: p.lanes }, () => []), slots: Array(p.slots).fill(null), rides: 0, sends: 0, pic: pic.name };
@@ -178,10 +208,11 @@ function levelSpec(l, mode = 'facil') {
     pairs: has('pairs') ? .25 : 0, short: has('short') && (l % 3 !== 0 || boss), locks: has('locks') ? .15 : 0, timer: has('timer'),
     undos: Math.max(0, M.undos - Math.floor(Math.min(w, 9) / 4)), sec: M.sec, world: w, boss };
 }
-function makeLevel(l, mode, seed) {
-  const p = levelSpec(l, mode), st = generate(p, seed);
+// k = posición en el orden de dibujos (el nivel, o el día en el reto diario)
+function makeLevel(l, mode, seed, k = l) {
+  const p = { ...levelSpec(l, mode), pic: picAt(k) }, st = generate(p, seed);
   st.spec = p; const rides = st.solution.length + st.lanes.flat().filter(s => s.tie).length / 2;
   st.seconds = p.timer ? Math.ceil(st.solution.length * p.sec + rides * rideMs(st) / 1000) + 25 : 0;
   return st;
 }
-if (typeof module !== 'undefined') module.exports = { rng, rideMs, PAL, SLOT, PICS, beltLines, exposed, ride, yieldOf, why, canSend, actions, send, won, stuck, clone, freeSlots, totalNeed, partner, paint, generate, levelSpec, makeLevel, WORLD_LEN, MECH_AT, MODE_TUNE };
+if (typeof module !== 'undefined') module.exports = { rng, rideMs, PAL, SLOT, PICS, beltLines, exposed, ride, yieldOf, why, canSend, actions, send, won, stuck, clone, freeSlots, totalNeed, partner, paint, generate, levelSpec, makeLevel, picAt, dayNum, WORLD_LEN, MECH_AT, MODE_TUNE };

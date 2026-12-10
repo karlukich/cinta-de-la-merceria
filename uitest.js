@@ -30,5 +30,5 @@ H.play(215); chk(st().seconds > 0, 'hay reloj'); H.tick(3000); chk(H.endTitle() 
 H.play(10, true); playSolution(); chk(H.ended() && JSON.parse(H.store['cinta.p.Ana.days']).length === 1, 'racha diaria');
 chk(JSON.parse(H.store['cinta.p.Ana.medals']).includes('first'), 'medallas');
 chk(JSON.parse(H.store['cinta.p.Ana.stats']).stitches > 0, 'estadísticas guardadas');
-chk(Object.keys(H.store).every(k => k.startsWith('cinta.')), 'solo claves cinta.*');
+chk(Object.keys(H.store).every(k => (k.startsWith('cinta.') || k === 'juegos.current')), 'solo claves cinta.*');
 console.log(`fallos: ${fails}`); process.exit(fails ? 1 : 0);

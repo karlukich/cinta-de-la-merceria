@@ -4,9 +4,9 @@ const E = require('./engine.js');
 let fails = 0, worst = 0, worstAt = ''; const chk = (c, m) => { if (!c) { fails++; console.log('FALLO', m) } };
 const seen = {};
 for (const mode of ['facil', 'medio', 'dificil'])
-  for (const [l, seed] of [...Array.from({ length: 300 }, (_, i) => [i + 1, (i + 1) * 7919]), [301, 301 * 7919], [450, 450 * 7919], [999, 999 * 7919],
-    ...(mode === 'medio' ? Array.from({ length: 300 }, (_, i) => [140, 20260101 + i * 37]) : [])]) { // + semillas del reto diario
-    let st, t = Date.now(); try { st = E.makeLevel(l, mode, seed) } catch (e) { chk(0, `genera ${mode} ${l} ${seed}: ${e.message}`); continue } const ms = Date.now() - t;
+  for (const [l, seed, daily] of [...Array.from({ length: 300 }, (_, i) => [i + 1, (i + 1) * 7919]), [301, 301 * 7919], [450, 450 * 7919], [999, 999 * 7919],
+    ...(mode === 'medio' ? Array.from({ length: 300 }, (_, i) => [140, 20260101 + i * 37, true]) : [])]) { // + semillas del reto diario
+    let st, t = Date.now(); try { st = E.makeLevel(l, mode, seed, daily ? E.dayNum(seed) : l) } catch (e) { chk(0, `genera ${mode} ${l} ${seed}: ${e.message}`); continue } const ms = Date.now() - t;
     if (ms > worst) { worst = ms; worstAt = `${mode} nivel ${l}` }
     // puntadas de los ovillos = puntadas que pide el dibujo, color a color
     const want = Array(E.PAL).fill(0), have = Array(E.PAL).fill(0);
@@ -20,6 +20,11 @@ for (const mode of ['facil', 'medio', 'dificil'])
     f.hid = f.hid || st.lanes.flat().some(x => x.hid); f.knot = f.knot || st.need.includes(2); f.tie = f.tie || st.lanes.flat().some(x => x.tie);
     f.short = f.short || st.short; f.lock = f.lock || st.lanes.flat().some(x => x.lock); f.slots = st.slots.length; f.timer = f.timer || st.seconds > 0; f.n = Math.max(f.n || 0, st.W);
   }
+// dibujos repartidos: ninguno se repite a menos de 10 niveles (ni de 10 días en el reto diario)
+{ const gap = ks => { let g = 1e9; const last = {}; ks.forEach(k => { const i = E.picAt(k); if (i in last) g = Math.min(g, k - last[i]); last[i] = k }); return g };
+  chk(gap(Array.from({ length: 999 }, (_, i) => i + 1)) > 10, 'dibujos sin repetir en niveles cercanos');
+  chk(gap(Array.from({ length: 120 }, (_, i) => E.dayNum(20261201) + i)) > 10, 'dibujos sin repetir en días seguidos');
+  chk(E.dayNum(20270101) - E.dayNum(20261231) === 1, 'días seguidos') }
 // cada mundo trae su regla (y las de antes)
 chk(!seen[0].hid && !seen[0].knot && !seen[0].tie && !seen[0].short && !seen[0].lock && seen[0].slots === 5 && !seen[0].timer, 'mundo 1 sin reglas extra');
 chk(seen[1].hid, 'mundo 2: ovillos ocultos'); chk(seen[2].knot, 'mundo 3: nudos'); chk(seen[3].tie, 'mundo 4: parejas'); chk(seen[4].short, 'mundo 5: cinta corta');
